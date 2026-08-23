@@ -6,7 +6,7 @@
 #include "CuteInt.h"
 
 TEST(IntConstructorTests, DefaultConstructor) {
-    CuteInt cuteInt;
+    constexpr CuteInt cuteInt;
 
     uint64_t result;
     EXPECT_EQ(cuteInt.ToUInt(result), true);
@@ -16,7 +16,7 @@ TEST(IntConstructorTests, DefaultConstructor) {
 }
 
 TEST(IntConstructorTests, UnsignedIntConstructor) {
-    CuteInt cuteInt(3);
+    constexpr CuteInt cuteInt(3);
 
     uint64_t result;
     EXPECT_EQ(cuteInt.ToUInt(result), true);
@@ -26,7 +26,7 @@ TEST(IntConstructorTests, UnsignedIntConstructor) {
 }
 
 TEST(IntConstructorTests, SignedIntConstructor) {
-    CuteInt cuteInt(-3);
+    constexpr CuteInt cuteInt(-3);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -36,7 +36,7 @@ TEST(IntConstructorTests, SignedIntConstructor) {
 }
 
 TEST(IntConstructorTests, LargeUnsignedIntConstructor1) {
-    CuteInt cuteInt(UINT64_MAX);
+    constexpr CuteInt cuteInt(UINT64_MAX);
 
     uint64_t result;
     EXPECT_EQ(cuteInt.ToUInt(result), true);
@@ -46,7 +46,7 @@ TEST(IntConstructorTests, LargeUnsignedIntConstructor1) {
 }
 
 TEST(IntConstructorTests, LargeUnsignedIntConstructor2) {
-    CuteInt cuteInt(100000000000);
+    constexpr CuteInt cuteInt(100000000000);
 
     uint64_t result;
     EXPECT_EQ(cuteInt.ToUInt(result), true);
@@ -57,7 +57,7 @@ TEST(IntConstructorTests, LargeUnsignedIntConstructor2) {
 
 #ifdef __SIZEOF_INT128__
 TEST(IntConstructorTests, LargeUnsignedIntConstructor3) {
-    CuteInt cuteInt(std::numeric_limits<unsigned __int128>::max());
+    constexpr CuteInt cuteInt(std::numeric_limits<unsigned __int128>::max());
 
     unsigned __int128 result;
     EXPECT_EQ(cuteInt.ToUInt(result), true);
@@ -66,7 +66,7 @@ TEST(IntConstructorTests, LargeUnsignedIntConstructor3) {
 #endif
 
 TEST(IntConstructorTests, LargeSignedIntConstructor1) {
-    CuteInt cuteInt(INT64_MAX);
+    constexpr CuteInt cuteInt(INT64_MAX);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -76,7 +76,7 @@ TEST(IntConstructorTests, LargeSignedIntConstructor1) {
 }
 
 TEST(IntConstructorTests, LargeSignedIntConstructor2) {
-    CuteInt cuteInt(INT64_MAX - 1);
+    constexpr CuteInt cuteInt(INT64_MAX - 1);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -86,7 +86,7 @@ TEST(IntConstructorTests, LargeSignedIntConstructor2) {
 }
 
 TEST(IntConstructorTests, SmallSignedIntConstructor1) {
-    CuteInt cuteInt(INT64_MIN);
+    constexpr CuteInt cuteInt(INT64_MIN);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -96,7 +96,7 @@ TEST(IntConstructorTests, SmallSignedIntConstructor1) {
 }
 
 TEST(IntConstructorTests, SmallSignedIntConstructor2) {
-    CuteInt cuteInt(INT64_MIN + 1);
+    constexpr CuteInt cuteInt(INT64_MIN + 1);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -107,7 +107,7 @@ TEST(IntConstructorTests, SmallSignedIntConstructor2) {
 
 #ifdef __SIZEOF_INT128__
 TEST(IntConstructorTests, SmallSignedIntConstructor3) {
-    CuteInt cuteInt(std::numeric_limits<__int128>::min());
+    constexpr CuteInt cuteInt(std::numeric_limits<__int128>::min());
 
     __int128 result;
     EXPECT_EQ(cuteInt.ToInt(result), true);
@@ -116,7 +116,7 @@ TEST(IntConstructorTests, SmallSignedIntConstructor3) {
 #endif
 
 TEST(IntConstructorTests, LargeUnsignedIntAsSignedConstructor1) {
-    CuteInt cuteInt(UINT64_MAX);
+    constexpr CuteInt cuteInt(UINT64_MAX);
 
     int64_t result;
     EXPECT_EQ(cuteInt.ToInt(result), false);
@@ -124,7 +124,7 @@ TEST(IntConstructorTests, LargeUnsignedIntAsSignedConstructor1) {
 
 #ifdef __SIZEOF_INT128__
 TEST(IntConstructorTests, LargeUnsignedIntAsSignedConstructor2) {
-    CuteInt cuteInt(std::numeric_limits<unsigned __int128>::max());
+    constexpr CuteInt cuteInt(std::numeric_limits<unsigned __int128>::max());
 
     __int128 result;
     EXPECT_EQ(cuteInt.ToInt(result), false);
@@ -132,7 +132,7 @@ TEST(IntConstructorTests, LargeUnsignedIntAsSignedConstructor2) {
 #endif
 
 TEST(IntConstructorTests, SignedIntAsUnsignedConstructor) {
-    CuteInt cuteInt(static_cast<int64_t>(-5));
+    constexpr CuteInt cuteInt(static_cast<int64_t>(-5));
 
     uint64_t result;
     EXPECT_EQ(cuteInt.ToUInt(result), false);

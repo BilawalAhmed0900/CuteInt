@@ -130,7 +130,17 @@ constexpr std::optional<CuteInt<N>> CuteInt<N>::FromString(std::string_view val)
 
     CuteInt<N> result;
     result.bIsNegative = bIsNegative;
-    // TODO
+    for (size_t i = 0; i < (val.size() / CountDigit(PORTION_MODULO - 1)) + 1; ++i) {
+        const int64_t leftIndex = static_cast<int64_t>(val.size()) - (i * CountDigit(PORTION_MODULO - 1));
+        int64_t rightIndex = static_cast<int64_t>(leftIndex) - CountDigit(PORTION_MODULO - 1);
+        if (rightIndex < 0) {
+            rightIndex = 0;
+        }
+        for (int64_t j = rightIndex; j < leftIndex; ++j) {
+            result.vPortions[result.vPortions.size() - i - 1] *= 10;
+            result.vPortions[result.vPortions.size() - i - 1] += val.at(j) - '0';
+        }
+    }
     return result;
 }
 
@@ -140,8 +150,8 @@ constexpr bool CuteInt<N>::ToInt(T &result) const noexcept {
     using UnsignedT = typename std::make_unsigned<T>::type;
 
     // something fancy going-on here
-    bool is2sComplement = std::numeric_limits<T>::min() != -std::numeric_limits<T>::max();
-    UnsignedT MinAbsTAsUnsignedT = static_cast<UnsignedT>(std::numeric_limits<T>::min()) + (is2sComplement ? 1 : 0);
+    constexpr bool is2sComplement = std::numeric_limits<T>::min() != -std::numeric_limits<T>::max();
+    constexpr UnsignedT MinAbsTAsUnsignedT = static_cast<UnsignedT>(std::numeric_limits<T>::min()) + (is2sComplement ? 1 : 0);
 
     T oldResult = result;
     UnsignedT unsignedResult = 0;

@@ -6,7 +6,7 @@
 #include "CuteInt.h"
 
 TEST(StringConstructorTests, DefaultConstructor) {
-    auto cuteInt = CuteInt<>::FromString("");
+    constexpr auto cuteInt = CuteInt<>::FromString("");
     EXPECT_EQ(cuteInt.has_value(), true);
 
     uint64_t result;
@@ -14,4 +14,26 @@ TEST(StringConstructorTests, DefaultConstructor) {
     EXPECT_EQ(result, 0);
 
     EXPECT_STREQ(cuteInt.value().ToString().c_str(), "0");
+}
+
+TEST(StringConstructorTests, SimpleConstructor) {
+    constexpr auto cuteInt = CuteInt<>::FromString("1234");
+    EXPECT_EQ(cuteInt.has_value(), true);
+
+    uint64_t result;
+    EXPECT_EQ(cuteInt.value().ToUInt(result), true);
+    EXPECT_EQ(result, 1234);
+
+    EXPECT_STREQ(cuteInt.value().ToString().c_str(), "1234");
+}
+
+TEST(StringConstructorTests, BigNumberConstructor) {
+    constexpr auto cuteInt = CuteInt<>::FromString("12345678910123456789");
+    EXPECT_EQ(cuteInt.has_value(), true);
+
+    uint64_t result;
+    EXPECT_EQ(cuteInt.value().ToUInt(result), true);
+    EXPECT_EQ(result, 12345678910123456789ull);
+
+    EXPECT_STREQ(cuteInt.value().ToString().c_str(), "12345678910123456789");
 }
