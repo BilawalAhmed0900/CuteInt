@@ -46,12 +46,15 @@ public:
     template <typename T, typename = typename std::enable_if<std::is_integral_v<T> && !std::is_same_v<T, bool>>::type>
     explicit constexpr CuteInt(T val);
 
-    constexpr CuteInt(const CuteInt &);
-    constexpr CuteInt(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
-    constexpr CuteInt &operator=(const CuteInt &);
-    constexpr CuteInt &operator=(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
+    template <size_t N2, typename = std::enable_if<N >= N2>::type>
+    constexpr explicit CuteInt(const CuteInt<N2> &);
 
-    static constexpr std::optional<CuteInt<N>> FromString(std::string_view val);
+    constexpr CuteInt(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
+
+    template <size_t N2, typename = std::enable_if<N >= N2>::type>
+    constexpr CuteInt &operator=(const CuteInt &);
+
+    constexpr CuteInt &operator=(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
 
     template <typename T, typename = typename std::enable_if<std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, bool>>::type>
     constexpr bool ToInt(T &result) const noexcept;
@@ -59,6 +62,7 @@ public:
     template <typename T, typename = typename std::enable_if<std::is_integral_v<T> && std::is_unsigned_v<T> && !std::is_same_v<T, bool>>::type>
     constexpr bool ToUInt(T &result) const noexcept;
 
+    static constexpr std::optional<CuteInt<N>> FromString(std::string_view val);
     [[nodiscard]] std::string ToString() const;
 private:
     std::array<uint32_t, N> vPortions;
@@ -97,13 +101,26 @@ constexpr CuteInt<N>::CuteInt(const T val) : CuteInt() {
 }
 
 template <size_t N>
-constexpr CuteInt<N> &CuteInt<N>::operator=(const CuteInt<N> &) = default;
+template <size_t N2, typename>
+constexpr CuteInt<N>::CuteInt(const CuteInt<N2> &rhs) : vPortions{0}, bIsNegative(rhs.bIsNegative) {
+    std::copy(rhs.vPortions.begin(), rhs.vPortions.end(), vPortions.begin() + (vPortions.size() - rhs.vPortions.size()));
+}
+
+template <size_t N>
+template <size_t N2, typename>
+constexpr CuteInt<N> &CuteInt<N>::operator=(const CuteInt<N> &rhs) {
+    if (this == &rhs) {
+        return *this;
+    }
+
+    bIsNegative = rhs.vPortions;
+    if (vPortions.size() > rhs.vPortions.size())
+        std::fill(vPortions.begin(), vPortions.begin() + (vPortions.size() - rhs.vPortions.size()) - 1, 0);
+    std::copy(rhs.vPortions.begin(), rhs.vPortions.end(), vPortions.begin() + (vPortions.size() - rhs.vPortions.size()));
+}
 
 template <size_t N>
 constexpr CuteInt<N> &CuteInt<N>::operator=(CuteInt<N> &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>) = default;
-
-template <size_t N>
-constexpr CuteInt<N>::CuteInt(const CuteInt<N> &) = default;
 
 template <size_t N>
 constexpr CuteInt<N>::CuteInt(CuteInt<N> &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>) = default;
@@ -131,6 +148,10 @@ constexpr std::optional<CuteInt<N>> CuteInt<N>::FromString(std::string_view val)
     CuteInt<N> result;
     result.bIsNegative = bIsNegative;
     for (size_t i = 0; i < (val.size() / CountDigit(PORTION_MODULO - 1)) + 1; ++i) {
+        if (i >= result.vPortions.size()) {
+            // will we ever have such low PORTIONS that this happens?
+            throw std::invalid_argument("MAX_NUMBER_OF_PORTIONS too low");
+        }
         const int64_t leftIndex = static_cast<int64_t>(val.size()) - (i * CountDigit(PORTION_MODULO - 1));
         int64_t rightIndex = static_cast<int64_t>(leftIndex) - CountDigit(PORTION_MODULO - 1);
         if (rightIndex < 0) {
