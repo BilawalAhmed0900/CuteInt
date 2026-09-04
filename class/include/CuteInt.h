@@ -52,7 +52,7 @@ public:
     constexpr CuteInt(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
 
     template <size_t N2, typename = std::enable_if<N >= N2>::type>
-    constexpr CuteInt &operator=(const CuteInt &);
+    constexpr CuteInt &operator=(const CuteInt<N2> &);
 
     constexpr CuteInt &operator=(CuteInt &&) noexcept(std::is_nothrow_move_constructible_v<decltype(vPortions)>);
 
@@ -108,7 +108,7 @@ constexpr CuteInt<N>::CuteInt(const CuteInt<N2> &rhs) : vPortions{0}, bIsNegativ
 
 template <size_t N>
 template <size_t N2, typename>
-constexpr CuteInt<N> &CuteInt<N>::operator=(const CuteInt<N> &rhs) {
+constexpr CuteInt<N> &CuteInt<N>::operator=(const CuteInt<N2> &rhs) {
     if (this == &rhs) {
         return *this;
     }
